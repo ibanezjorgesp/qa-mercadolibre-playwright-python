@@ -5,10 +5,11 @@ from playwright.sync_api import sync_playwright, Page
 @pytest.fixture(scope="function")
 def page():
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        browser = p.chromium.launch(headless=False)
         context = browser.new_context(
             viewport={"width": 1366, "height": 768},
             locale="es-CO",
+            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
         )
         page = context.new_page()
         yield page
@@ -33,13 +34,13 @@ def test_busqueda_audifonos_mercadolibre(page: Page, termino: str):
     page.goto("https://www.mercadolibre.com.co/", wait_until="domcontentloaded")
     cerrar_modales_iniciales(page)
 
-    input_busqueda = page.locator("input[name='as_word'], input#cb1-edit").first
-    input_busqueda.wait_for(state="visible", timeout=10000)
+    input_busqueda = page.locator("input.nav-search-input, input[name='as_word'], input#cb1-edit").first
+    input_busqueda.wait_for(state="visible", timeout=15000)
     input_busqueda.fill(termino)
     input_busqueda.press("Enter")
 
     page.wait_for_load_state("domcontentloaded")
-    resultados = page.locator("li.ui-search-layout__item, div.andes-card")
+    resultados = page.locator("li.ui-search-layout__item, div.andes-card, ol.ui-search-layout li")
     resultados.first.wait_for(state="visible", timeout=15000)
 
     total = resultados.count()
